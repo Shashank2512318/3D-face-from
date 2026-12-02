@@ -4,6 +4,7 @@ from uuid import uuid4
 import os
 import shutil
 import subprocess
+import threading
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,6 +28,9 @@ RECON_PYTHON = (
 RECON_INPUT_DIR = RECON_DIR / "examples" / "inputs"
 RECON_OUTPUT_DIR = RECON_DIR / "examples" / "results"
 
+# Prevent overlapping runs from clearing or overwriting each other.
+RECONSTRUCTION_LOCK = threading.Lock()
+
 # Create required directories
 for directory in (
     UPLOAD_DIR,
@@ -40,7 +44,7 @@ app = FastAPI(title="FACEFORM API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -64,6 +68,38 @@ ALLOWED_TYPES = {
     "image/png": ".png",
     "image/webp": ".webp",
 }
+
+
+def clear_previous_reconstruction_data():
+    """Clear only transient upload/input/output files from the prior session."""
+    transient_directories = (
+        UPLOAD_DIR,
+        RESULT_DIR,
+        RECON_INPUT_DIR,
+        RECON_OUTPUT_DIR,
+    )
+
+    for directory in transient_directories:
+        directory.mkdir(parents=True, exist_ok=True)
+        for item in directory.iterdir():
+            try:
+                if item.is_dir() and not item.is_symlink():
+                    shutil.rmtree(item)
+                else:
+                    item.unlink(missing_ok=True)
+            except OSError as exc:
+                raise HTTPException(
+                    status_code=500,
+                    detail=f"Could not clear previous session data in {directory.name}: {exc}",
+                ) from exc
+
+
+@app.post("/cleanup")
+def cleanup_session():
+    """Delete transient files when the user starts a new session or leaves."""
+    with RECONSTRUCTION_LOCK:
+        clear_previous_reconstruction_data()
+    return {"status": "success", "message": "Session files deleted."}
 
 
 @app.get("/")
@@ -359,24 +395,27 @@ def upload_multiview(
     Accept three facial photographs and reconstruct each independently.
     """
 
-    front_result = reconstruct_single_view(
-        front_image, "front"
-    )
+    with RECONSTRUCTION_LOCK:
+        clear_previous_reconstruction_data()
 
-    left_result = reconstruct_single_view(
-        left_image, "left"
-    )
+        front_result = reconstruct_single_view(
+            front_image, "front"
+        )
 
-    right_result = reconstruct_single_view(
-        right_image, "right"
-    )
+        left_result = reconstruct_single_view(
+            left_image, "left"
+        )
 
-    return {
-        "message": "All three photographs reconstructed successfully.",
-        "status": "success",
-        "views": {
-            "front": front_result,
-            "left": left_result,
-            "right": right_result,
-        },
-    }
+        right_result = reconstruct_single_view(
+            right_image, "right"
+        )
+
+        return {
+            "message": "All three photographs reconstructed successfully.",
+            "status": "success",
+            "views": {
+                "front": front_result,
+                "left": left_result,
+                "right": right_result,
+            },
+        }

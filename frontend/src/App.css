@@ -206,3 +206,20 @@ button { cursor: pointer; }
   .sidebar-bottom { grid-column: auto; }
   .app-footer { flex-direction: column; padding: 16px; }
 }
+
+/* FACEFORM manual sculpting controls */
+.sculpt-panel { margin-top: 17px; padding: 13px; border: 1px solid #34434b; border-radius: 9px; background: #141c22; }
+.sculpt-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sculpt-panel-heading h3 { margin: 5px 0 0; font: 700 13px 'Manrope', sans-serif; }
+.sculpt-status { padding: 3px 7px; border-radius: 5px; color: #9aa7ae; background: #273039; font-size: 9px; font-weight: 700; }
+.sculpt-status.active { color: #10201d; background: var(--accent); }
+.sculpt-help { margin: 10px 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.sculpt-toggle, .sculpt-reset { width: 100%; min-height: 34px; margin: 4px 0 10px; border: 1px solid #45675e; border-radius: 6px; color: #ccebe1; background: #20332f; font-size: 10px; font-weight: 700; }
+.sculpt-toggle.active { color: #10201d; background: var(--accent); border-color: var(--accent); }
+.sculpt-range-label { display: flex; justify-content: space-between; margin: 10px 0 5px; color: #cbd4d8; font-size: 10px; }
+.sculpt-range-label output { color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+.sculpt-panel input[type="range"] { width: 100%; accent-color: var(--accent); }
+.sculpt-reset { margin: 12px 0 6px; color: #c4cdd2; background: #202a32; border-color: #35434d; }
+.sculpt-note { display: block; color: #7f8d96; font-size: 9px; line-height: 1.5; }
+.sculpt-canvas { outline: 1px solid var(--accent); outline-offset: -2px; cursor: crosshair; }
+.sculpt-canvas canvas { cursor: crosshair; }

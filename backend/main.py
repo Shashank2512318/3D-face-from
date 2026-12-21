@@ -212,11 +212,13 @@ def upload_photo(file: UploadFile = File(...)):
 
     landmark_command = [
         str(RECON_PYTHON),
-        "export_chin_landmarks.py",
+        str(BACKEND_DIR / "export_chin_landmarks.py"),
         "--obj",
         str(model_source),
         "--output",
         str(landmark_destination),
+        "--view",
+        "front",
     ]
 
     landmark_process = subprocess.run(
@@ -349,11 +351,13 @@ def reconstruct_single_view(upload: UploadFile, view_name: str):
 
     landmark_command = [
         str(RECON_PYTHON),
-        "export_chin_landmarks.py",
+        str(BACKEND_DIR / "export_chin_landmarks.py"),
         "--obj",
         str(model_source),
         "--output",
         str(landmark_destination),
+        "--view",
+        view_name,
     ]
 
     landmark_process = subprocess.run(
